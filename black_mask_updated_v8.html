@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#07090d">
+<title>BLACK MASK</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Rajdhani:wght@400;600;700&display=swap');
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070a;color:#eaf1f8;font-family:Rajdhani,system-ui}canvas{display:block;touch-action:none}#game{position:fixed;inset:0}#hud{position:absolute;inset:0;pointer-events:none;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;display:flex;flex-direction:column;justify-content:space-between}#top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font:800 19px Orbitron;letter-spacing:3px;text-shadow:0 0 15px #8bd9ff66}.brand small{display:block;font:600 10px Rajdhani;letter-spacing:4px;color:#8aa3b5;margin-top:3px}.stats{display:flex;gap:8px}.pill{background:#071019aa;border:1px solid #6b879b55;border-radius:10px;padding:7px 10px;backdrop-filter:blur(8px);font:700 12px Orbitron;color:#dcecff}.pill span{color:#86e5ff}#scorebox{position:absolute;top:24%;left:0;right:0;text-align:center;opacity:0;transition:.2s}#scorebox.show{opacity:1}.score{font:800 clamp(36px,10vw,64px) Orbitron;text-shadow:0 0 22px #75d7ff66}.subscore{font:600 12px Orbitron;color:#a8c0d0;letter-spacing:2px}#controls{pointer-events:auto;display:flex;justify-content:space-between;align-items:end;margin-bottom:calc(10px + env(safe-area-inset-bottom))}#moveBtns{display:flex;gap:10px}.btn{border:1px solid #83d8ff66;background:linear-gradient(180deg,#172b3bce,#08131ece);color:#eaf7ff;border-radius:12px;padding:13px 17px;font:700 12px Orbitron;letter-spacing:1px;box-shadow:0 4px 20px #0005;touch-action:manipulation}.btn:active{transform:scale(.96);background:#23506a}.btn.primary{border-color:#9be9ff;background:linear-gradient(180deg,#17455b,#0a1c29)}.btn.warn{border-color:#ff6c7866;color:#ffb6bf}.btn.small{padding:9px 11px;font-size:10px}.btn:disabled{opacity:.35}#overlay{position:absolute;inset:0;background:linear-gradient(180deg,#02050ac9,#07101acc);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(7px)}.panel{width:min(440px,100%);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#111e29ee,#071019f5);border:1px solid #8cc9df33;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0009}.panel h1{font:800 24px Orbitron;letter-spacing:3px;margin:0 0 6px}.panel h2{font:700 17px Orbitron;margin:0 0 14px;color:#a6eaff}.panel p{color:#a7bac7;font-size:15px;line-height:1.45;margin:8px 0 15px}.panel .row{display:flex;gap:9px;margin:9px 0}.panel .row>*{flex:1}.panel .divider{height:1px;background:#a5d9ee22;margin:15px 0}.menuActions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.menuCard{min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border-radius:15px;border:1px solid #8e8bff66;background:linear-gradient(145deg,#172b4be8,#17142fe8);color:#f0f3ff;font:700 11px Orbitron;letter-spacing:.7px;box-shadow:0 7px 22px #08051f88;touch-action:manipulation}.menuCard:active{transform:scale(.97);background:linear-gradient(145deg,#254a78,#34245f)}.menuIcon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:23px;background:linear-gradient(145deg,#2c9bdb,#8155d8);box-shadow:0 0 18px #6d79ff55}.menuCard:nth-child(2) .menuIcon{background:linear-gradient(145deg,#258fca,#7454df)}.menuCard:nth-child(3) .menuIcon{background:linear-gradient(145deg,#3b79d8,#a15be0)}.menuCard:nth-child(4) .menuIcon{background:linear-gradient(145deg,#287fc0,#6552b9)}.hidden{display:none!important}.shopitem{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #8cc9df22;border-radius:12px;padding:11px;margin:8px 0;background:#09131bb5}.shopitem strong{display:block;font:700 13px Orbitron}.shopitem small{color:#9cb1bf}.shopitem .btn{min-width:94px}.toast{position:absolute;top:auto;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0b1824ee;border:1px solid #83dcff66;padding:12px 18px;border-radius:12px;font:700 13px Orbitron;opacity:0;transition:opacity .25s;pointer-events:none}.toast.show{opacity:1}.hint{font-size:11px;color:#7f9baa;text-align:center;margin-top:12px}.settingsrow{display:flex;align-items:center;justify-content:space-between;margin:12px 0;color:#d4e5ef}.settingsrow input{accent-color:#74dfff;width:20px;height:20px}
+.outfitGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.outfitCard{border:1px solid #8cc9df33;border-radius:14px;padding:10px;background:#09131bd9;text-align:center;min-width:0}
+.outfitPreview{height:112px;border-radius:10px;background:radial-gradient(circle at 50% 35%,#263d50,#08111b 72%);display:flex;align-items:center;justify-content:center;margin-bottom:9px;overflow:hidden}
+.outfitPreview svg{width:100%;height:100%;max-width:145px}
+.outfitCard strong{display:block;font:700 11px Orbitron;min-height:28px}
+.outfitCard small{display:block;color:#9cb1bf;margin:4px 0 9px}
+.outfitCard .btn{width:100%;min-width:0;padding:9px 5px;font-size:9px}
+.weatherGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.weatherCard{border:1px solid #8cc9df33;border-radius:14px;padding:10px;background:#09131bd9;text-align:center}
+.weatherPreview{height:66px;border-radius:10px;margin-bottom:8px;display:grid;place-items:center;font-size:30px}
+.weatherCard strong{display:block;font:700 10px Orbitron;min-height:24px}
+.weatherCard small{display:block;color:#9cb1bf;margin:3px 0 8px}
+.weatherCard .btn{width:100%;padding:8px 4px;font-size:9px}
+@media(max-width:360px){.outfitGrid{gap:7px}.outfitCard{padding:7px}.outfitPreview{height:96px}}
+
+#musicCorner{display:none!important}
+</style>
+</head><body>
+<div id="game"></div><button id="musicCorner" type="button" aria-label="Toggle music">♫ MUSIC ON</button>
+<div id="hud" class="hidden"><div id="top"><div class="brand">BLACK MASK<small>ENDLESS RUN</small></div><div class="stats"><div class="pill">SCORE <span id="score">0</span></div><div class="pill">◆ <span id="coins">0</span></div><div class="pill">🪖 <span id="helmetCount">0</span></div></div></div><div id="scorebox"><div class="score" id="bigscore">0</div><div class="subscore">DISTANCE</div></div><div id="controls"><div id="moveBtns"><button class="btn" id="leftBtn">◀ LEFT</button><button class="btn" id="rightBtn">RIGHT ▶</button><button class="btn primary" id="jumpBtn">⬆ JUMP</button></div><button class="btn small" id="pauseBtn">Ⅱ</button></div></div>
+<div id="overlay"><div class="panel" id="homePanel"><h1>BLACK MASK</h1><h2>RUN THE DARK</h2><p>Stay on the track. Dodge the blocks. Collect crystals. Your pace rises gradually the longer you survive.</p><div class="menuActions"><button class="menuCard" id="startBtn"><span class="menuIcon">▶</span><span>START RUN</span></button><button class="menuCard" id="shopBtn"><span class="menuIcon">💎</span><span>CRYSTAL SHOP</span></button><button class="menuCard" id="skinsBtn"><span class="menuIcon">🎨</span><span>CUBE SKINS</span></button><button class="menuCard" id="outfitsBtn"><span class="menuIcon">👕</span><span>OUTFIT SHOP</span></button><button class="menuCard" id="weatherBtn"><span class="menuIcon">🌤️</span><span>WEATHER</span></button><button class="menuCard" id="settingsBtn"><span class="menuIcon">⚙️</span><span>SETTINGS</span></button></div><div class="hint">SWIPE / ◀ ▶ / A D to change lanes</div></div><div class="panel hidden" id="shopPanel"><h1>CRYSTAL SHOP</h1><p>Spend crystals collected during runs. Each upgrade has its own action.</p><div id="shopItems"></div><div class="row"><button class="btn" id="shopBack">BACK</button></div></div><div class="panel hidden" id="skinsPanel"><h1>CUBE SKINS</h1><p>Unlock a look, then equip it separately.</p><div id="skinItems"></div><div class="row"><button class="btn" id="skinBack">BACK</button></div></div><div class="panel hidden" id="outfitsPanel"><h1>OUTFIT SHOP</h1><p>Choose an outfit for your cube. Both outfits have the same price.</p><div id="outfitItems" class="outfitGrid"></div><div class="row"><button class="btn" id="outfitsBack">BACK</button></div></div><div class="panel hidden" id="weatherPanel"><h1>WEATHER</h1><p>Choose the atmosphere for your run.</p><div id="weatherItems" class="weatherGrid"></div><div class="row"><button class="btn" id="weatherBack">BACK</button></div></div><div class="panel hidden" id="settingsPanel"><h1>SETTINGS</h1><div class="settingsrow">Sound effects <input id="soundToggle" type="checkbox" checked></div><div class="settingsrow">Background music <input id="musicToggle" type="checkbox" checked></div><div class="settingsrow">Show lane guides <input id="guideToggle" type="checkbox" checked></div><div class="row"><button class="btn" id="settingsBack">BACK</button></div></div><div class="panel hidden" id="pausePanel"><h1>PAUSED</h1><p>Take a breather. Your run is paused.</p><div class="row"><button class="btn primary" id="resumeBtn">RESUME</button><button class="btn" id="quitBtn">QUIT RUN</button></div></div><div class="panel hidden" id="overPanel"><h1>RUN ENDED</h1><h2 id="finalScore">0</h2><p id="runStats"></p><div class="row"><button class="btn primary" id="retryBtn">RUN AGAIN</button><button class="btn" id="overHomeBtn">HOME</button></div></div></div><div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.159.0/three.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id); const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const saveKey='blackmask_run_v3';let saved={coins:0,owned:['white'],skin:'white',upgrades:{magnet:0,shield:0},outfitsOwned:['none'],outfit:'none',weather:'night'};try{const s=JSON.parse(localStorage.getItem(saveKey)||'{}');saved={...saved,...s};saved.outfitsOwned=Array.isArray(saved.outfitsOwned)?saved.outfitsOwned:['none'];saved.outfit=saved.outfit||'none';saved.weather=['night','morning','autumn','snow'].includes(saved.weather)?saved.weather:'night';}catch(e){}
+let renderer,scene,camera,clock;let player,playerGlow,trackGroup,groundMesh,trackMesh,groundMat,trackMat,hemiLight,keyLight,snowPoints,snowPositions,leafField,cloudGroup,obstacles=[],crystals=[],helmets=[],decor=[];let running=false,paused=false,gameStarted=false,gameOver=false;let lane=1,targetLane=1;let speed=15,baseSpeed=15,distance=0,runCoins=0,score=0,spawnTimer=0,crystalTimer=0,obstacleGap=1.2;let jumpHeight=0,jumpVelocity=0,jumpActive=false;let crouchTimer=0,crouchAmount=0;let helmetCharges=0,helmetOnPlayer=null,helmetTimer=20;let lastWaveType=-1;let swipeStart=null, shieldAvailable=false, audioCtx=null,musicTimer=null,musicStep=0;let showGuides=true,soundOn=true,musicOn=true,movingDashes=[],roadStripes=[],hudRefreshTimer=0;const laneX=[-3.1,0,3.1];const skinColors={white:0xeaf4ff,cyan:0x5de4ff,red:0xff5467,violet:0xb78bff,gold:0xffcf6a,mint:0x63ffd0,orange:0xff8a3d,pink:0xff75c8,lime:0xc5ff4a,sapphire:0x477bff,obsidian:0x343c4d,ice:0xa9f5ff};const skinCost={cyan:35,red:60,violet:100,gold:160,mint:190,orange:220,pink:250,lime:280,sapphire:320,obsidian:360,ice:400};const upgradeCost={magnet:[50,100,180],shield:[80,160,260]};const skinNames={white:'ICE WHITE',cyan:'CYBER CYAN',red:'CRIMSON',violet:'VOID VIOLET',gold:'GOLD',mint:'NEON MINT',orange:'FIRE ORANGE',pink:'LASER PINK',lime:'TOXIC LIME',sapphire:'DEEP SAPPHIRE',obsidian:'OBSIDIAN',ice:'GLACIER ICE'};
+function persist(){try{localStorage.setItem(saveKey,JSON.stringify(saved))}catch(e){}}
+function getAudio(){audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
+function sound(type){if(!soundOn)return;try{getAudio();const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=type==='pickup'?880:type==='start'?520:330;gain.gain.setValueAtTime(.055,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.12);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.13)}catch(e){}}
+function startMusic(){
+ if(!musicOn||musicTimer)return;
+ try{
+  getAudio();
+  // Original high-energy arcade synth riff composed for BLACK MASK (not a commercial song).
+  const melody=[659.25,0,783.99,987.77,0,880,783.99,659.25,0,587.33,659.25,783.99,0,987.77,880,783.99];
+  const bassNotes=[110,110,146.83,110,98,98,130.81,98];
+  const leadPattern=[0,2,1,3,0,1,2,3];
+  musicStep=0;
+  musicTimer=setInterval(()=>{
+   if(!running||paused||!musicOn||!audioCtx)return;
+   const t=audioCtx.currentTime;
+   const n=melody[musicStep%melody.length];
+   if(n){
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type='sawtooth';o.frequency.setValueAtTime(n,t);
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.012,t+.018);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.22);
+    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.24);
+   }
+   if(musicStep%2===0){
+    const bn=bassNotes[(musicStep/2)%bassNotes.length];
+    const b=audioCtx.createOscillator(),bg=audioCtx.createGain();
+    b.type='square';b.frequency.setValueAtTime(bn,t);
+    bg.gain.setValueAtTime(.0001,t);bg.gain.linearRampToValueAtTime(.025,t+.012);
+    bg.gain.exponentialRampToValueAtTime(.0001,t+.19);
+    b.connect(bg);bg.connect(audioCtx.destination);b.start(t);b.stop(t+.2);
+   }
+   if(musicStep%4===0){
+    const kick=audioCtx.createOscillator(),kg=audioCtx.createGain();
+    kick.type='sine';kick.frequency.setValueAtTime(115,t);
+    kick.frequency.exponentialRampToValueAtTime(42,t+.11);
+    kg.gain.setValueAtTime(.055,t);kg.gain.exponentialRampToValueAtTime(.0001,t+.13);
+    kick.connect(kg);kg.connect(audioCtx.destination);kick.start(t);kick.stop(t+.14);
+   }
+   musicStep++;
+  },180);
+ }catch(e){musicTimer=null}
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),1500)}
+function init3d(){if(!window.THREE)throw new Error('Three.js failed to load');scene=new THREE.Scene();scene.background=new THREE.Color(0x05070c);scene.fog=new THREE.FogExp2(0x070b12,.028);camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,180);camera.position.set(0,5.4,11.8);camera.lookAt(0,0,-12);renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('game').appendChild(renderer.domElement);
+hemiLight=new THREE.HemisphereLight(0x7ca9d8,0x15141a,1.1);scene.add(hemiLight);keyLight=new THREE.DirectionalLight(0xbdeaff,1.7);keyLight.position.set(-5,12,8);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);scene.add(keyLight);const redLight=new THREE.PointLight(0xff314f,2,22);redLight.position.set(0,3,-22);scene.add(redLight);
+groundMat=new THREE.MeshStandardMaterial({color:0x080c11,roughness:.96});groundMesh=new THREE.Mesh(new THREE.PlaneGeometry(200,220),groundMat);groundMesh.rotation.x=-Math.PI/2;groundMesh.position.z=-55;groundMesh.receiveShadow=true;scene.add(groundMesh);
+trackGroup=new THREE.Group();scene.add(trackGroup);trackMat=new THREE.MeshStandardMaterial({color:0x111821,roughness:.9});trackMesh=new THREE.Mesh(new THREE.PlaneGeometry(10.3,210),trackMat);trackMesh.rotation.x=-Math.PI/2;trackMesh.position.set(0,.01,-55);trackGroup.add(trackMesh);
+// lane separators, dashed and softly lit
+for(let x of [-1.55,1.55]){for(let z=8;z>-112;z-=7){const dash=new THREE.Mesh(new THREE.BoxGeometry(.035,.025,2.1),new THREE.MeshBasicMaterial({color:0x314657}));dash.position.set(x,.025,z);dash.userData.laneGuide=true;trackGroup.add(dash);movingDashes.push(dash)}}
+// short transverse road marks make the ground visibly stream beneath the runner
+for(let z=7;z>-112;z-=10){const stripe=new THREE.Mesh(new THREE.BoxGeometry(10,.018,.11),new THREE.MeshBasicMaterial({color:0x1a2a36,transparent:true,opacity:.8}));stripe.position.set(0,.025,z);trackGroup.add(stripe);roadStripes.push(stripe)}
+// track edge emissive bars
+for(let x of [-5.15,5.15]){const edge=new THREE.Mesh(new THREE.BoxGeometry(.08,.04,210),new THREE.MeshBasicMaterial({color:0x1d526c}));edge.position.set(x,.03,-55);trackGroup.add(edge)}
+// distant atmospheric glow and structures
+for(let i=0;i<28;i++){const z=-10-i*5.2;for(let side of [-1,1]){const h=2+Math.random()*5,w=.6+Math.random()*1.5;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,1.2),new THREE.MeshStandardMaterial({color:0x101a24,emissive:0x07121b,roughness:.8}));b.position.set(side*(8+Math.random()*3),h/2,z);scene.add(b);decor.push(b);if(i%3===0){const bar=new THREE.Mesh(new THREE.BoxGeometry(w*.75,.05,.06),new THREE.MeshBasicMaterial({color:side<0?0x3f99bf:0x8e354d}));bar.position.set(b.position.x,h*.65,z+.65);scene.add(bar);decor.push(bar)}}}
+// fixed, non-rotating white cube
+const pm=new THREE.MeshStandardMaterial({color:skinColors[saved.skin]||skinColors.white,roughness:.35,metalness:.18,emissive:skinColors[saved.skin]||skinColors.white,emissiveIntensity:.13});player=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.05,1.05),pm);player.position.set(0,.55,3.4);player.castShadow=true;scene.add(player);const glow=new THREE.PointLight(skinColors[saved.skin]||0xeaf4ff,1.2,5);glow.position.set(0,1.2,3.5);scene.add(glow);playerGlow=glow;
+// ambient particles
+const pts=[];for(let i=0;i<220;i++)pts.push((Math.random()-0.5)*22,Math.random()*9-1,Math.random()*-110);const pgeo=new THREE.BufferGeometry();pgeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));const particle=new THREE.Points(pgeo,new THREE.PointsMaterial({color:0x7897ad,size:.055,transparent:true,opacity:.5}));scene.add(particle);
+applyOutfit();createWeatherEffects();applyWeather();clock=new THREE.Clock();animate();}
+
+function createWeatherEffects(){
+ if(!scene)return;
+ // Snow is a single lightweight point cloud rather than hundreds of individual meshes.
+ snowPositions=new Float32Array(420*3);
+ for(let i=0;i<420;i++){
+  snowPositions[i*3]=(Math.random()-.5)*24;
+  snowPositions[i*3+1]=Math.random()*12;
+  snowPositions[i*3+2]=-Math.random()*125;
+ }
+ const snowGeo=new THREE.BufferGeometry();
+ snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPositions,3));
+ snowPoints=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xffffff,size:.105,transparent:true,opacity:.9,depthWrite:false}));
+ scene.add(snowPoints);
+ // Autumn leaves are drawn as one flat mesh for low rendering overhead.
+ const leafVerts=[],leafColors=[];
+ const autumnColors=[0xd95b1f,0xf08a24,0xb9431b,0xffb13b,0x9d3e1b];
+ for(let i=0;i<260;i++){
+  const x=(Math.random()-.5)*18;
+  const z=8-Math.random()*130;
+  const y=.045+Math.random()*.008;
+  const w=.08+Math.random()*.09,h=.12+Math.random()*.12;
+  const c=new THREE.Color(autumnColors[Math.floor(Math.random()*autumnColors.length)]);
+  leafVerts.push(x-w,y,z-h,x+w,y,z-h,x,y,z+h);
+  for(let k=0;k<3;k++)leafColors.push(c.r,c.g,c.b);
+ }
+ const leafGeo=new THREE.BufferGeometry();
+ leafGeo.setAttribute('position',new THREE.Float32BufferAttribute(leafVerts,3));
+ leafGeo.setAttribute('color',new THREE.Float32BufferAttribute(leafColors,3));
+ leafGeo.computeVertexNormals();
+ leafField=new THREE.Mesh(leafGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
+ scene.add(leafField);
+ // Soft cloud clusters for the blue morning sky.
+ cloudGroup=new THREE.Group();
+ const cloudMat=new THREE.MeshStandardMaterial({color:0xe6f2fa,roughness:1,transparent:true,opacity:.82});
+ for(let i=0;i<10;i++){
+  const cloud=new THREE.Group();
+  const x=(Math.random()-.5)*42,z=-18-Math.random()*105,y=12+Math.random()*7;
+  for(let j=0;j<4;j++){
+   const puff=new THREE.Mesh(new THREE.SphereGeometry(1.7+Math.random()*1.1,10,8),cloudMat);
+   puff.position.set((j-1.5)*1.7,Math.random()*.55,Math.random()*.7);
+   puff.scale.y=.48;
+   cloud.add(puff);
+  }
+  cloud.position.set(x,y,z);cloudGroup.add(cloud);
+ }
+ scene.add(cloudGroup);
+ snowPoints.visible=false;leafField.visible=false;cloudGroup.visible=false;
+}
+function applyWeather(){
+ if(!scene||!groundMat||!trackMat)return;
+ const themes={
+  night:{sky:0x05070c,fog:0x070b12,fogDensity:.028,ground:0x080c11,track:0x111821,hemiSky:0x7ca9d8,hemiGround:0x15141a,hemi:1.1,key:1.7,snow:false,leaves:false,clouds:false},
+  morning:{sky:0x83b7d8,fog:0xa9c9dc,fogDensity:.012,ground:0x718b9b,track:0x405767,hemiSky:0xd9efff,hemiGround:0x536879,hemi:1.65,key:1.25,snow:false,leaves:false,clouds:true},
+  autumn:{sky:0xd87935,fog:0xe5a05d,fogDensity:.014,ground:0xb66b32,track:0x62402c,hemiSky:0xffd29a,hemiGround:0x704126,hemi:1.45,key:1.55,snow:false,leaves:true,clouds:false},
+  snow:{sky:0x9eb8ca,fog:0xc9dce8,fogDensity:.018,ground:0xe8f1f5,track:0xb8c9d3,hemiSky:0xeaf7ff,hemiGround:0x9aabb7,hemi:1.8,key:1.25,snow:true,leaves:false,clouds:false}
+ };
+ const t=themes[saved.weather]||themes.night;
+ scene.background.setHex(t.sky);
+ scene.fog.color.setHex(t.fog);scene.fog.density=t.fogDensity;
+ groundMat.color.setHex(t.ground);trackMat.color.setHex(t.track);
+ hemiLight.color.setHex(t.hemiSky);hemiLight.groundColor.setHex(t.hemiGround);hemiLight.intensity=t.hemi;
+ keyLight.intensity=t.key;
+ if(snowPoints)snowPoints.visible=t.snow;
+ if(leafField)leafField.visible=t.leaves;
+ if(cloudGroup)cloudGroup.visible=t.clouds;
+ persist();
+}
+function weatherRender(){
+ const box=$('weatherItems');box.innerHTML='';
+ const choices=[
+  {key:'night',name:'NIGHT',desc:'Original dark atmosphere',icon:'🌙',bg:'linear-gradient(135deg,#07101c,#26384d)'},
+  {key:'morning',name:'CLOUDY MORNING',desc:'Blue sky and soft clouds',icon:'☁️',bg:'linear-gradient(135deg,#8ec5e8,#dcecf5)'},
+  {key:'autumn',name:'AUTUMN',desc:'Orange world and fallen leaves',icon:'🍂',bg:'linear-gradient(135deg,#b84e1e,#f6a13d)'},
+  {key:'snow',name:'SNOW',desc:'White ground and falling snow',icon:'❄️',bg:'linear-gradient(135deg,#b9d5e5,#f5fbff)'}
+ ];
+ for(const item of choices){
+  const card=document.createElement('div');card.className='weatherCard';
+  const selected=saved.weather===item.key;
+  card.innerHTML=`<div class="weatherPreview" style="background:${item.bg}">${item.icon}</div><strong>${item.name}</strong><small>${item.desc}</small><button class="btn small ${selected?'primary':''}" ${selected?'disabled':''}>${selected?'SELECTED':'SELECT'}</button>`;
+  card.querySelector('button').onclick=()=>{saved.weather=item.key;applyWeather();weatherRender();toast(item.name+' WEATHER')};
+  box.appendChild(card);
+ }
+}
+function setSkinColor(){if(player){player.material.color.setHex(skinColors[saved.skin]||skinColors.white);player.material.emissive.setHex(skinColors[saved.skin]||skinColors.white);playerGlow.color.setHex(skinColors[saved.skin]||skinColors.white)}}
+function clearOutfit(){
+ if(!player)return;
+ const old=player.getObjectByName('playerOutfit');
+ if(old){player.remove(old);old.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}
+}
+function applyOutfit(){
+ if(!player)return;
+ clearOutfit();
+ if(saved.outfit==='none')return;
+ const group=new THREE.Group();group.name='playerOutfit';
+ if(saved.outfit==='black_shirt'){
+  const black=new THREE.MeshStandardMaterial({color:0x101318,roughness:.82,metalness:.04});
+  const trim=new THREE.MeshStandardMaterial({color:0x343b45,roughness:.7});
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.075,.55,1.075),black);
+  body.position.y=-.245;group.add(body);
+  // Small front collar and two subtle buttons make the lower-half garment read as a shirt.
+  const collar=new THREE.Mesh(new THREE.BoxGeometry(.30,.09,.035),trim);
+  collar.position.set(0,.035,.555);group.add(collar);
+  for(const y of [-.12,-.27]){
+   const button=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),trim);
+   button.position.set(0,y,.558);group.add(button);
+  }
+ }else if(saved.outfit==='pink_skirt_crown'){
+  const pink=new THREE.MeshStandardMaterial({color:0xff72bd,roughness:.58,metalness:.04});
+  const lightPink=new THREE.MeshStandardMaterial({color:0xffb3dc,roughness:.55});
+  const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.78,.98,.48,4,1,false),pink);
+  skirt.position.y=-.39;skirt.rotation.y=Math.PI/4;group.add(skirt);
+  // Pleat accents around the skirt.
+  for(let i=0;i<8;i++){
+   const a=i*Math.PI/4;
+   const pleat=new THREE.Mesh(new THREE.BoxGeometry(.035,.38,.035),lightPink);
+   pleat.position.set(Math.sin(a)*.78,-.39,Math.cos(a)*.78);
+   pleat.rotation.y=a;group.add(pleat);
+  }
+  const gold=new THREE.MeshStandardMaterial({color:0xffd85c,metalness:.55,roughness:.28,emissive:0x8a5a08,emissiveIntensity:.18});
+  const crown=new THREE.Group();crown.name='outfitCrown';
+  const band=new THREE.Mesh(new THREE.CylinderGeometry(.34,.38,.10,8),gold);
+  band.position.y=.57;crown.add(band);
+  const points=[];
+  for(let i=0;i<5;i++){
+   const spike=new THREE.Mesh(new THREE.ConeGeometry(.095,.28,4),gold);
+   spike.position.set(-.27+i*.135,.75,0);crown.add(spike);
+  }
+  const jewel=new THREE.Mesh(new THREE.SphereGeometry(.065,10,8),new THREE.MeshStandardMaterial({color:0xff4e9a,emissive:0x8a164e,emissiveIntensity:.5}));
+  jewel.position.set(0,.64,.34);crown.add(jewel);
+  group.add(crown);
+ }
+ player.add(group);
+}
+function outfitsRender(){
+ const box=$('outfitItems');box.innerHTML='';
+ const price=150;
+ const outfits=[
+  {key:'black_shirt',name:'MIDNIGHT SHIRT',desc:'Black shirt on the lower half',art:'<svg viewBox="0 0 140 112" aria-hidden="true"><path d="M47 22 L93 22 L106 39 L99 49 L94 43 L94 91 L46 91 L46 43 L41 49 L34 39 Z" fill="#e9f4ff" stroke="#9bc9df" stroke-width="2"/><path d="M46 57 L94 57 L94 91 L46 91 Z" fill="#11151b"/><path d="M61 57 L70 64 L79 57" fill="none" stroke="#59616c" stroke-width="3"/><path d="M70 66 L70 88" stroke="#59616c" stroke-width="2"/><circle cx="70" cy="72" r="1.8" fill="#cbd4df"/><circle cx="70" cy="82" r="1.8" fill="#cbd4df"/></svg>'},
+  {key:'pink_skirt_crown',name:'PRINCESS SET',desc:'Pink skirt with a golden crown',art:'<svg viewBox="0 0 140 112" aria-hidden="true"><path d="M47 22 L93 22 L106 39 L99 49 L94 43 L94 58 L46 58 L46 43 L41 49 L34 39 Z" fill="#e9f4ff" stroke="#9bc9df" stroke-width="2"/><path d="M46 55 L94 55 L108 91 L32 91 Z" fill="#ff72bd" stroke="#ffb3dc" stroke-width="2"/><path d="M51 59 L45 87 M65 58 L62 89 M79 58 L82 89 M91 59 L98 87" stroke="#ffd0e8" stroke-width="3"/><path d="M48 18 L53 4 L62 14 L70 1 L78 14 L87 4 L92 18 Z" fill="#ffd85c" stroke="#fff0a5" stroke-width="2"/><rect x="48" y="17" width="44" height="7" rx="3" fill="#e5b638"/><circle cx="70" cy="19" r="3" fill="#ff4e9a"/></svg>'}
+ ];
+ for(const item of outfits){
+  const owned=saved.outfitsOwned.includes(item.key),equipped=saved.outfit===item.key;
+  const card=document.createElement('div');card.className='outfitCard';
+  card.innerHTML=`<div class="outfitPreview">${item.art}</div><strong>${item.name}</strong><small>${item.desc}<br>PRICE: ${price} ◆</small><button class="btn small" ${equipped?'disabled':''}>${equipped?'EQUIPPED':owned?'EQUIP':'BUY '+price+' ◆'}</button>`;
+  card.querySelector('button').onclick=()=>{
+   if(owned){saved.outfit=item.key;persist();applyOutfit();outfitsRender();toast('OUTFIT EQUIPPED')}
+   else if(saved.coins>=price){saved.coins-=price;saved.outfitsOwned.push(item.key);saved.outfit=item.key;persist();applyOutfit();outfitsRender();$('coins').textContent=saved.coins;toast('OUTFIT UNLOCKED')}
+   else toast('NOT ENOUGH CRYSTALS');
+  };
+  box.appendChild(card);
+ }
+ $('coins').textContent=saved.coins;
+}
+
+function makeObstacle(x,z,type,span=1){
+ const g=new THREE.Group();
+ const wide=type==='wide';
+ const width=wide?(span===3?8.65:5.35):.92;
+ const height=wide?.62:2.25;
+ const depth=1.25;
+ const mat=new THREE.MeshStandardMaterial({color:wide?0x8a42d4:0x831f31,roughness:.45,metalness:.2,emissive:wide?0x35105f:0x4b0714,emissiveIntensity:.55});
+ // Wide low hurdles can cover two or all three lanes and must be jumped.
+ // Tall pillars block individual lanes and must be dodged.
+ const main=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),mat);
+ main.position.y=height/2;main.castShadow=true;g.add(main);
+ const strip=new THREE.Mesh(new THREE.BoxGeometry(width*1.01,.07,depth*1.02),new THREE.MeshBasicMaterial({color:wide?0xb58aff:0xff3d60}));
+ strip.position.y=height+.025;g.add(strip);
+ g.position.set(x,0,z);g.userData.type=type;g.userData.width=width;scene.add(g);obstacles.push(g)
+}
+function makeSignObstacle(l,z){
+ const g=new THREE.Group();
+ const greenMat=new THREE.MeshStandardMaterial({color:0x168b4b,roughness:.48,metalness:.12,emissive:0x063d20,emissiveIntensity:.55});
+ const poleMat=new THREE.MeshStandardMaterial({color:0x168b4b,roughness:.5,metalness:.1,emissive:0x063d20,emissiveIntensity:.35});
+ // Two side supports leave a clear tunnel underneath the overhead sign.
+ for(const x of [-.94,.94]){
+   const pole=new THREE.Mesh(new THREE.BoxGeometry(.13,2.18,.16),poleMat);
+   pole.position.set(x,1.09,0);pole.castShadow=true;g.add(pole);
+ }
+ const cities=['TEHRAN','QOM','KASHAN','GORGAN','SHIRAZ','TABRIZ','ISFAHAN','YAZD','RASHT','KERMAN'];
+ const city=cities[Math.floor(Math.random()*cities.length)];
+ const arrow=Math.random()<.5?'←':'→';
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=160;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#087a3d';ctx.fillRect(0,0,512,160);
+ ctx.strokeStyle='#a8ffc6';ctx.lineWidth=9;ctx.strokeRect(7,7,498,146);
+ ctx.fillStyle='#ffffff';ctx.font='bold 62px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(city+'   '+arrow,256,82);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const board=new THREE.Mesh(new THREE.BoxGeometry(2.15,.62,.22),new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.42,metalness:.08,emissive:0x063d20,emissiveIntensity:.18}));
+ board.position.y=2.05;board.castShadow=true;g.add(board);
+ g.position.set(laneX[l],0,z);g.userData.type='sign';g.userData.width=1.85;scene.add(g);obstacles.push(g)
+}
+function jump(){
+ if(!running||paused||jumpActive)return;
+ jumpActive=true;jumpVelocity=9.2;sound('start');
+}
+function crouch(){
+ if(!running||paused||jumpActive)return;
+ crouchTimer=Math.max(crouchTimer,1.05);sound('pickup');
+}
+
+function buildFootballHelmet(){
+ const h=new THREE.Group();
+ const blue=new THREE.MeshStandardMaterial({color:0x087cff,metalness:.28,roughness:.27,emissive:0x003b9b,emissiveIntensity:.35});
+ const dark=new THREE.MeshStandardMaterial({color:0x06182b,metalness:.25,roughness:.35});
+ const shell=new THREE.Mesh(new THREE.SphereGeometry(.57,20,14,0,Math.PI*2,0,Math.PI*.72),blue);
+ shell.scale.set(1,.88,1);shell.position.y=.12;shell.castShadow=true;h.add(shell);
+ const rim=new THREE.Mesh(new THREE.TorusGeometry(.49,.055,8,24),blue);
+ rim.rotation.x=Math.PI/2;rim.position.y=-.12;h.add(rim);
+ // Ear covers and a front protective face cage make the item read as a football helmet.
+ for(const side of [-1,1]){
+   const ear=new THREE.Mesh(new THREE.SphereGeometry(.17,12,10),blue);
+   ear.scale.set(.55,1,.85);ear.position.set(side*.48,-.02,.02);h.add(ear);
+   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.62,8),dark);
+   bar.position.set(side*.25,-.13,.53);bar.rotation.z=side*.16;bar.rotation.x=.22;h.add(bar);
+ }
+ const cross=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.62,8),dark);
+ cross.rotation.z=Math.PI/2;cross.position.set(0,-.17,.57);h.add(cross);
+ const front=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.48,8),dark);
+ front.rotation.x=Math.PI/2;front.position.set(0,-.38,.42);h.add(front);
+ const stripe=new THREE.Mesh(new THREE.BoxGeometry(.09,.018,.56),new THREE.MeshBasicMaterial({color:0xd9f0ff}));
+ stripe.position.set(0,.62,0);h.add(stripe);
+ return h;
+}
+function makeHelmetPickup(l,z){
+ const g=buildFootballHelmet();
+ g.scale.setScalar(.78);g.position.set(laneX[l],1.12,z);
+ scene.add(g);helmets.push(g);
+}
+function equipHelmet(){
+ helmetCharges=3;
+ if(helmetOnPlayer)player.remove(helmetOnPlayer);
+ helmetOnPlayer=buildFootballHelmet();
+ helmetOnPlayer.scale.set(.72,.72,.72);
+ helmetOnPlayer.position.set(0,.67,0);
+ helmetOnPlayer.rotation.y=Math.PI;
+ player.add(helmetOnPlayer);
+ $('helmetCount').textContent=helmetCharges;
+ toast('FOOTBALL HELMET · 3 HITS');
+ sound('pickup');
+}
+
+function makeCrystal(l,z){const g=new THREE.Group();const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.42),new THREE.MeshStandardMaterial({color:0x6beaff,emissive:0x28bfff,emissiveIntensity:1.4,metalness:.25,roughness:.2}));gem.position.y=1.05;gem.castShadow=true;g.add(gem);const ring=new THREE.Mesh(new THREE.TorusGeometry(.55,.025,6,24),new THREE.MeshBasicMaterial({color:0x53cfff}));ring.rotation.x=Math.PI/2;ring.position.y=1.05;g.add(ring);g.position.set(laneX[l],0,z);scene.add(g);crystals.push(g)}
+function moveLane(d){if(!running||paused)return;targetLane=clamp(targetLane+d,0,2);}
+function startRun(){hidePanels();sound('start');shieldAvailable=(saved.upgrades.shield||0)>0;$('hud').classList.remove('hidden');$('scorebox').classList.add('show');running=true;paused=false;gameStarted=true;gameOver=false;lane=targetLane=1;speed=baseSpeed;distance=0;jumpHeight=0;jumpVelocity=0;jumpActive=false;crouchTimer=0;crouchAmount=0;player.scale.set(1,1,1);runCoins=0;score=0;hudRefreshTimer=1;helmetCharges=0;helmetTimer=18+Math.random()*12;lastWaveType=-1;if(helmetOnPlayer){player.remove(helmetOnPlayer);helmetOnPlayer=null;}$('helmetCount').textContent='0';spawnTimer=.62;crystalTimer=.7;obstacleGap=.75;obstacles.forEach(o=>scene.remove(o));crystals.forEach(c=>scene.remove(c));helmets.forEach(h=>scene.remove(h));obstacles=[];crystals=[];helmets=[];player.position.x=laneX[1];player.position.y=.55;player.position.z=3.4;player.rotation.set(0,0,0);applyOutfit();$('score').textContent='0';$('bigscore').textContent='0';$('coins').textContent=saved.coins;startMusic();}
+function endRun(){running=false;stopMusic();gameOver=true;$('hud').classList.add('hidden');showPanel('overPanel');$('finalScore').textContent=score.toLocaleString('en-US');$('runStats').textContent=`Distance ${Math.floor(distance)} m · Crystals +${runCoins} · Total crystals ${saved.coins}`;}
+function updateGame(dt){if(!running||paused)return;speed=baseSpeed+Math.min(distance*.026,22);distance+=speed*dt;score=Math.floor(distance*1.35);hudRefreshTimer+=dt;if(hudRefreshTimer>=.10){$('score').textContent=score.toLocaleString('en-US');$('bigscore').textContent=score.toLocaleString('en-US');hudRefreshTimer=0;}
+// cube itself runs forward in place, no spin; lane change eased
+player.position.x+=(laneX[targetLane]-player.position.x)*Math.min(1,dt*11);player.rotation.set(0,0,0);
+ if(jumpActive){jumpVelocity-=23*dt;jumpHeight+=jumpVelocity*dt;if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0;jumpActive=false}}
+ if(crouchTimer>0)crouchTimer=Math.max(0,crouchTimer-dt);
+ const crouchTarget=crouchTimer>0?1:0;
+ crouchAmount+=(crouchTarget-crouchAmount)*Math.min(1,dt*13);
+ player.scale.y=1-crouchAmount*.53;
+ player.rotation.x=crouchAmount*.22;
+ player.position.y=(.55-jumpHeight*0)+jumpHeight-crouchAmount*.22+Math.sin(distance*.22)*.025;
+// camera gentle track
+camera.position.x+=(player.position.x*.22-camera.position.x)*dt*2;camera.lookAt(player.position.x*.12,0,-13);
+
+spawnTimer-=dt;if(spawnTimer<=0){
+ // Randomized wave types; prevent the exact same pattern from repeating twice in a row.
+ let waveType=Math.floor(Math.random()*4);
+ if(waveType===lastWaveType) waveType=(waveType+1+Math.floor(Math.random()*3))%4;
+ lastWaveType=waveType;
+ if(waveType===0){
+   const signLane=Math.floor(Math.random()*3);
+   makeSignObstacle(signLane,-88);
+ }else if(waveType===1){
+   const span=2;
+   const x=Math.random()<.5?-1.55:1.55;
+   makeObstacle(x,-88,'wide',span);
+ }else if(waveType===2){
+   const lanePick=Math.floor(Math.random()*3);
+   makeObstacle(laneX[lanePick],-88,'tall',1);
+ }else{
+   const openLane=Math.floor(Math.random()*3);
+   for(let laneIndex=0;laneIndex<3;laneIndex++){
+     if(laneIndex!==openLane) makeObstacle(laneX[laneIndex],-88,'tall',1);
+   }
+ }
+ // More breathing room between waves; still gradually responds to speed.
+ spawnTimer=Math.max(.62,.82-(speed-15)*.002)+Math.random()*.20;
+ obstacleGap=Math.max(.62,.82-distance*.00005);
+}
+
+// animate road markings and scenery toward the camera to sell forward motion
+for(const d of movingDashes){d.position.z+=speed*dt;if(d.position.z>9)d.position.z=-110}
+for(const r of roadStripes){r.position.z+=speed*dt;if(r.position.z>9)r.position.z=-110}
+for(const item of decor){item.position.z+=speed*dt*.72;if(item.position.z>12)item.position.z=-145+Math.random()*18}
+crystalTimer-=dt;if(crystalTimer<=0){let l=Math.floor(Math.random()*3);makeCrystal(l,-65-Math.random()*25);crystalTimer=.82+Math.random()*.48}
+helmetTimer-=dt;
+if(helmetTimer<=0 && helmetCharges===0){
+ // A helmet is deliberately an extremely rare pickup compared with crystals.
+ if(Math.random()<.32)makeHelmetPickup(Math.floor(Math.random()*3),-78-Math.random()*12);
+ helmetTimer=18+Math.random()*18;
+}
+const removeZ=9;for(let i=obstacles.length-1;i>=0;i--){const o=obstacles[i];o.position.z+=speed*dt;if(o.position.z>removeZ){scene.remove(o);obstacles.splice(i,1);continue}if(Math.abs(o.position.x-player.position.x)<((o.userData.width||1.45)/2+.55)&&Math.abs(o.position.z-player.position.z)<1.12){
+ if(o.userData.type==='wide'&&jumpHeight>.78){continue}
+ if(o.userData.type==='sign'&&crouchAmount>.62){continue}
+ if(helmetCharges>0){
+   scene.remove(o);obstacles.splice(i,1);helmetCharges--;
+   $('helmetCount').textContent=helmetCharges;
+   sound('hit');toast('OBSTACLE DESTROYED · '+helmetCharges+' LEFT');
+   if(helmetCharges===0 && helmetOnPlayer){player.remove(helmetOnPlayer);helmetOnPlayer=null;toast('HELMET BROKE');}
+   continue;
+ }
+ if(shieldAvailable){shieldAvailable=false;scene.remove(o);obstacles.splice(i,1);toast('SHIELD BLOCKED HIT');sound('hit');continue}else{endRun();return}}}
+
+for(let i=helmets.length-1;i>=0;i--){
+ const h=helmets[i];h.position.z+=speed*dt;h.rotation.y+=dt*1.6;
+ if(h.position.z>removeZ){scene.remove(h);helmets.splice(i,1);continue}
+ if(Math.abs(h.position.x-player.position.x)<1.0&&Math.abs(h.position.z-player.position.z)<1.35){
+   scene.remove(h);helmets.splice(i,1);equipHelmet();
+ }
+}
+for(let i=crystals.length-1;i>=0;i--){const c=crystals[i];c.position.z+=speed*dt;c.rotation.y+=dt*1.4;c.children[0].rotation.y+=dt*1.1;if(c.position.z>removeZ){scene.remove(c);crystals.splice(i,1);continue}const magnetRange=1.2+(saved.upgrades.magnet||0)*.55;if(Math.abs(c.position.x-player.position.x)<magnetRange&&Math.abs(c.position.z-player.position.z)<1.25+(saved.upgrades.magnet||0)*.3){saved.coins++;runCoins++;persist();$('coins').textContent=saved.coins;scene.remove(c);crystals.splice(i,1);toast('+1 CRYSTAL');sound('pickup')}}}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock?clock.getDelta():0,.04);updateGame(dt);
+ if(snowPoints&&snowPoints.visible&&snowPositions){for(let i=0;i<snowPositions.length/3;i++){const k=i*3;snowPositions[k+1]-=dt*(2.2+(i%5)*.35);snowPositions[k+2]+=(running&&!paused?speed:2)*dt*.22;if(snowPositions[k+1]<-.2){snowPositions[k+1]=9+Math.random()*4;snowPositions[k]=(Math.random()-.5)*24;snowPositions[k+2]=-Math.random()*125;}if(snowPositions[k+2]>12)snowPositions[k+2]=-120;}snowPoints.geometry.attributes.position.needsUpdate=true;}
+ if(renderer)renderer.render(scene,camera)}
+function showPanel(id){$('overlay').classList.remove('hidden');['homePanel','shopPanel','skinsPanel','outfitsPanel','weatherPanel','settingsPanel','pausePanel','overPanel'].forEach(p=>$(p).classList.add('hidden'));$(id).classList.remove('hidden')}
+function hidePanels(){ $('overlay').classList.add('hidden') }function hidePanel(){hidePanels()}function hidePanelAndShowHome(){hidePanels();$('hud').classList.add('hidden')}
+function hidePanelsHome(){hidePanels();$('hud').classList.add('hidden')}
+function shopRender(){const box=$('shopItems');box.innerHTML='';const items=[{key:'magnet',name:'CRYSTAL MAGNET',desc:'Longer pickup range',max:3},{key:'shield',name:'ONE-TIME SHIELD',desc:'Blocks one collision per run',max:3}];for(const it of items){const level=saved.upgrades[it.key]||0;const cost=upgradeCost[it.key][level]??null;const div=document.createElement('div');div.className='shopitem';div.innerHTML=`<div><strong>${it.name} · LV ${level}/${it.max}</strong><small>${it.desc}</small></div><button class="btn small" ${cost===null?'disabled':''}>${cost===null?'MAX':'BUY '+cost+' ◆'}</button>`;div.querySelector('button').onclick=()=>{if(cost===null)return;if(saved.coins<cost){toast('NOT ENOUGH CRYSTALS');return}saved.coins-=cost;saved.upgrades[it.key]=level+1;persist();shopRender();toast('UPGRADE PURCHASED')};box.appendChild(div)}$('coins').textContent=saved.coins}
+function skinsRender(){const box=$('skinItems');box.innerHTML='';Object.keys(skinColors).forEach(key=>{const owned=saved.owned.includes(key),equipped=saved.skin===key,cost=skinCost[key]||0;const div=document.createElement('div');div.className='shopitem';div.innerHTML=`<div style="display:flex;align-items:center;gap:10px"><span style="display:inline-block;width:25px;height:25px;border-radius:7px;background:#${skinColors[key].toString(16).padStart(6,'0')};box-shadow:0 0 13px #${skinColors[key].toString(16).padStart(6,'0')}88;border:1px solid #ffffff55"></span><div><strong>${skinNames[key]}</strong><small>${equipped?'Currently equipped':owned?'Unlocked':'Color variant'}</small></div></div><button class="btn small" ${equipped?'disabled':''}>${equipped?'EQUIPPED':owned?'EQUIP':'UNLOCK '+cost+' ◆'}</button>`;div.querySelector('button').onclick=()=>{if(owned){saved.skin=key;persist();setSkinColor();skinsRender();toast('SKIN EQUIPPED')}else if(saved.coins>=cost){saved.coins-=cost;saved.owned.push(key);saved.skin=key;persist();setSkinColor();skinsRender();toast('SKIN UNLOCKED')}else toast('NOT ENOUGH CRYSTALS')};box.appendChild(div)});$('coins').textContent=saved.coins}
+function pause(){if(!running)return;paused=true;showPanel('pausePanel')}
+function resume(){hidePanels();paused=false;if(musicOn)startMusic()}
+function quitRun(){running=false;paused=false;stopMusic();gameOver=false;$('hud').classList.add('hidden');showPanel('homePanel')}
+function setup(){init3d();$('startBtn').onclick=startRun;$('shopBtn').onclick=()=>{shopRender();showPanel('shopPanel')};$('skinsBtn').onclick=()=>{skinsRender();showPanel('skinsPanel')};$('outfitsBtn').onclick=()=>{outfitsRender();showPanel('outfitsPanel')};$('outfitsBack').onclick=()=>showPanel('homePanel');$('weatherBtn').onclick=()=>{weatherRender();showPanel('weatherPanel')};$('weatherBack').onclick=()=>showPanel('homePanel');$('settingsBtn').onclick=()=>showPanel('settingsPanel');$('shopBack').onclick=()=>showPanel('homePanel');$('skinBack').onclick=()=>showPanel('homePanel');$('settingsBack').onclick=()=>showPanel('homePanel');$('pauseBtn').onclick=pause;$('resumeBtn').onclick=resume;$('quitBtn').onclick=quitRun;$('retryBtn').onclick=startRun;$('overHomeBtn').onclick=quitRun;$('leftBtn').onclick=()=>moveLane(-1);$('rightBtn').onclick=()=>moveLane(1);$('jumpBtn').onclick=jump;$('soundToggle').onchange=e=>soundOn=e.target.checked;$('musicToggle').onchange=e=>{musicOn=e.target.checked;$('musicCorner').textContent=musicOn?'♫ MUSIC ON':'♫ MUSIC OFF';if(musicOn&&running&&!paused)startMusic();else stopMusic()};
+$('musicCorner').onclick=()=>{
+ musicOn=!musicOn;
+ $('musicToggle').checked=musicOn;
+ $('musicCorner').textContent=musicOn?'♫ MUSIC ON':'♫ MUSIC OFF';
+ if(musicOn&&running&&!paused)startMusic();else stopMusic();
+};
+$('guideToggle').onchange=e=>{showGuides=e.target.checked;trackGroup.children.forEach(x=>{if(x.userData.laneGuide)x.visible=showGuides})};
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')moveLane(-1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')moveLane(1);if(e.code==='Space'||e.key==='ArrowUp')jump();if(e.key==='ArrowDown')crouch();if(e.key==='Escape'){if(running&&!paused)pause();else if(paused)resume()}});
+renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1)swipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY}}, {passive:true});renderer.domElement.addEventListener('touchend',e=>{
+ if(!swipeStart)return;
+ const t=e.changedTouches[0],dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y;
+ if(dy<-22&&Math.abs(dy)>Math.abs(dx)*.8)jump();
+ else if(dy>22&&Math.abs(dy)>Math.abs(dx)*.8)crouch();
+ else if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy))moveLane(dx>0?1:-1);
+ swipeStart=null
+},{passive:true});document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic();else if(running&&!paused&&musicOn)startMusic()});window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});$('coins').textContent=saved.coins}
+try{setup()}catch(err){console.error(err);$('overlay').classList.remove('hidden');$('homePanel').innerHTML=`<h1>BLACK MASK</h1><p>Could not initialize the 3D game. Please reload after checking browser WebGL support.</p><p style="font-size:12px;color:#ff9ba7">${String(err.message||err)}</p>`}
+})();
+</script></body></html>
